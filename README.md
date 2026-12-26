@@ -54,6 +54,8 @@ A API fica em `http://localhost:3001`. Para apontar para outro endereço, use `"
 
 ## Bugs encontrados
 
+Os bugs foram levantados na leitura do código-fonte da API e confirmados com chamadas reais, no site online e na cópia local.
+
 | ID     | Severidade  | Situação                                      | Esperado               | Atual                                    |
 | ------ | ----------- | --------------------------------------------- | ---------------------- | ---------------------------------------- |
 | BUG-01 | Crítica     | Login com senha errada                        | 401                    | 200                                      |
@@ -80,7 +82,6 @@ A API fica em `http://localhost:3001`. Para apontar para outro endereço, use `"
 | Tabela de decisão          | `AutorizacaoTest`: operação x credencial                                   |
 | Transição de estados       | `CicloDeVidaDaReservaTest`                                                 |
 | Teste de contrato (schema) | `CriarReservaTest`, `ConsultarReservaTest`                                 |
-| Teste exploratório         | Origem dos bugs                                                            |
 
 ## Arquitetura
 
