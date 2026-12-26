@@ -116,5 +116,3 @@ O GitHub Actions roda a cada push e pull request:
 
 - **Site online:** regressão, bugs conhecidos e relatório Allure, disponível para baixar na execução.
 - **API local no Docker:** a mesma regressão, contra uma cópia isolada.
-
-Para publicar o relatório no GitHub Pages, escolha **GitHub Actions** em Settings > Pages e crie a variável de repositório `PUBLICAR_RELATORIO` com o valor `true`.
