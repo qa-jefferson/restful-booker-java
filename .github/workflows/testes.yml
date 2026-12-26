@@ -21,6 +21,10 @@ jobs:
           distribution: temurin
           java-version: '25'
           cache: maven
+          cache-dependency-path: |
+            pom.xml
+            .mvn/wrapper/maven-wrapper.properties
+            .github/workflows/testes.yml
 
       - name: Regressão
         run: ./mvnw -B -ntp test
@@ -31,8 +35,10 @@ jobs:
         continue-on-error: true
         run: ./mvnw -B -ntp test -Pbugs
 
+      # O selo do README mostra o resultado dos testes, não o do relatório.
       - name: Gera o relatório
         if: ${{ !cancelled() }}
+        continue-on-error: true
         run: ./mvnw -B -ntp allure:report
 
       - uses: actions/upload-artifact@v7
@@ -52,6 +58,12 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: maven
+          cache-dependency-path: |
+            pom.xml
+            .mvn/wrapper/maven-wrapper.properties
+            .github/workflows/testes.yml
+          # Só o outro job salva o cache, porque ele também baixa o Allure.
+          cache-read-only: true
 
       - name: Sobe a API
         run: docker compose up -d --wait
