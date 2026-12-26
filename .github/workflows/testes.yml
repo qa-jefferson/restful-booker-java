@@ -1,0 +1,80 @@
+name: Testes de API
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  online:
+    name: Site online
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: Regressão
+        run: ./mvnw -B -ntp test
+
+      # Estes testes falham enquanto os bugs existirem, então não derrubam o pipeline.
+      - name: Bugs conhecidos
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: ./mvnw -B -ntp test -Pbugs
+
+      - name: Gera o relatório
+        if: ${{ !cancelled() }}
+        run: ./mvnw -B -ntp allure:report
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: relatorio-allure
+          path: target/site/allure-maven-plugin
+
+      - uses: actions/upload-pages-artifact@v5
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' && vars.PUBLICAR_RELATORIO == 'true' }}
+        with:
+          path: target/site/allure-maven-plugin
+
+  local:
+    name: API local no Docker
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Sobe a API
+        run: docker compose up -d --wait
+
+      - name: Regressão
+        run: ./mvnw -B -ntp test -Dambiente=local
+
+  publicar:
+    name: Publica o relatório
+    needs: online
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && vars.PUBLICAR_RELATORIO == 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5
